@@ -600,8 +600,9 @@ class Selector(SelectorsGeneration):
             return Selectors()
 
         try:
-            if not self.__adaptive_enabled or "," not in selector:
-                # No need to split selectors in this case, let's save some CPU cycles :)
+            if not self.__adaptive_enabled or not (adaptive or auto_save) or "," not in selector:
+                # Splitting is only for saving/relocating each part on its own. Unsplit, a comma
+                # selector is one union: each element once, in document order.
                 xpath_selector = _css_to_xpath(selector)
                 return self.xpath(
                     xpath_selector,

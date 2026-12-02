@@ -77,3 +77,20 @@ class TestParserAdaptive:
             "#target", identifier="target", adaptive=True, auto_save=True, percentage=95
         )
         assert list(result) == []
+
+    def test_comma_selector_without_adaptive_call_is_a_union(self):
+        """A comma selector on an adaptive-enabled Selector returns each element once,
+        in document order, like it does with adaptive off, when the call itself uses
+        neither `adaptive` nor `auto_save`."""
+        html = """
+                <div class="product">
+                    <span class="price sale">$8.00</span>
+                    <span class="price">$10.00</span>
+                </div>
+                <h2>Reviews</h2>
+                <h1>Blue mug</h1>
+                """
+        for adaptive in (False, True):
+            page = Selector(html, adaptive=adaptive)
+            assert page.css(".price::text, .sale::text").getall() == ["$8.00", "$10.00"]
+            assert [el.tag for el in page.css("h1, h2")] == ["h2", "h1"]
